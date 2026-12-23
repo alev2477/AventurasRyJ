@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Las Aventuras de Rober y Junior - Colección Local</title>
+  <style>
+    :root {
+      --bg: #fff8e7;
+      --card: #ffffff;
+      --primary: #e63946;
+      --accent: #ffb703;
+      --dark: #1d3557;
+      --text: #222;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    header {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      background: var(--accent);
+      border: 4px solid #111;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 6px 6px 0 #111;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0 #111;
+    }
+    header p {
+      margin-top: 6px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.filter-btn {
+      padding: 8px 14px;
+      border: 2px solid #111;
+      background: #fff;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+    button.filter-btn:hover, button.filter-btn.active {
+      background: var(--dark);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    input#search {
+      padding: 8px 12px;
+      border: 2px solid #111;
+      border-radius: 8px;
+      min-width: 220px;
+      font-size: 0.95rem;
+    }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 3px solid #111;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 5px 5px 0 #111;
+      cursor: pointer;
+      transition: transform 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-bottom: 3px solid #111;
+      background: #eee;
+    }
+    .card-body {
+      padding: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--accent);
+      border: 2px solid #111;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+    /* Visor modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 1000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-header {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .modal-img-wrap {
+      max-width: 100%;
+      max-height: 78vh;
+      overflow: auto;
+      border: 3px solid #fff;
+      border-radius: 8px;
+      background: #111;
+    }
+    .modal-img-wrap img {
+      display: block;
+      max-width: 92vw;
+      max-height: 76vh;
+      object-fit: contain;
+    }
+    .modal-nav {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+    }
+    .modal-btn {
+      padding: 8px 18px;
+      border: 2px solid #fff;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .modal-btn.close { background: #333; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Las Aventuras de Rober y Junior</h1>
+    <p>Colección Local de Tiras Cómicas • Barinitas / Masparro</p>
+  </header>
+
+  <div class="controls">
+    <div class="filters">
+      <button class="filter-btn active" data-cat="Todas">Todas</button>
+      <button class="filter-btn" data-cat="Masparro">Masparro</button>
+      <button class="filter-btn" data-cat="Bromas">Bromas</button>
+      <button class="filter-btn" data-cat="Familia y Amigos">Familia y Amigos</button>
+     
+    </div>
+    <input type="text" id="search" placeholder="Buscar capítulo..." />
+  </div>
+
+  <main class="grid" id="gallery"></main>
+
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Título</h2>
+      <button class="modal-btn close" id="btn-close">Cerrar (Esc)</button>
+    </div>
+    <div class="modal-img-wrap">
+      <img id="modal-img" src="" alt="" />
+    </div>
+    <div class="modal-nav">
+      <button class="modal-btn" id="btn-prev">⬅ Anterior</button>
+      <button class="modal-btn" id="btn-next">Siguiente ➡</button>
+    </div>
+  </div>
+
+  <script>
+    const comics = [
+      { title: "01. Pasar el mopa al embalce", cat: ["Bromas","Masparro"], file: "img/1.jpeg" },
+      { title: "02. Rober acepta la culpa y cobra venganza", cat: "Bromas", file: "img/2.jpeg" },
+      { title: "03. Se Enferma el Jefe", cat: "Bromas", file: "img/3.jpeg" },
+      
+      { title: "04. El camión accidentado", cat: "Bromas", file:  "img/4.jpeg" },
+      { title: "05. Equivocación en la iglesia", cat: "Familia y Amigos", file:  "img/5.jpeg" },
+      { title: "06. La cochina de la planta", cat: "Masparro", file:  "img/6.jpeg" },
+      { title: "07. Misión a Masparro en bicicleta", cat: "Masparro", file:  "img/7.jpeg" },
+      { title: "08. La dulce venganza de Rober", cat: "Bromas", file: "img/8.jpeg" },
+      { title: "09. La limpieza después de la fiesta", cat: "Bromas", file: "img/9.jpeg" },
+      { title: "10. La emergencia de Estrellita", cat: "Familia y Amigos", file: "img/10.jpeg" },
+      { title: "11. El misterio de la Máquina 2", cat: "Masparro", file: "img/11.jpeg" },
+      { title: "12. El super-detector de fallas", cat: "Estilo Mortadelo", file: "img/12.jpeg" },
+      { title: "13. El misterio de los apagones (dardos)", cat: "Bromas", file: "img/13.jpeg" },
+      { title: "14. De premiados a Siberia", cat: "Estilo Mortadelo", file: "img/14.jpeg" },
+      { title: "15. Un amigo de verdad", cat: "Familia y Amigos", file: "img/15.jpeg" },
+      { title: "16. El torneo de ajedrez (Súper Saiyajin)", cat: "Familia y Amigos", file: "img/16.jpeg" },
+      { title: "17. Infiltración secreta en la subestación", cat: "Estilo Mortadelo", file: "img/17.jpeg" },
+      { title: "18. Misión: Plantas Electricas en el Pueblo", cat: ["Misión","Masparro"], file: "img/18.jpeg" },
+      { title: "19. Misión En el Supermercado", cat: ["Misión","Bromas"], file: "img/19.jpeg" },
+      { title: "20. La Rabia de Junior", cat: "Bromas", file:  "img/20.jpeg" },
+      { title: "21. Buceo Extremo en el embalse Masparro", cat: "Familia y Amigos", file:  "img/21.jpeg" },
+      { title: "22. Las 300 Empanadas", cat: "Masparro", file:  "img/22.jpeg" },
+      { title: "23. Peligro en las Turbinas", cat: "Masparro", file:  "img/23.jpeg" },
+      { title: "24. Aire Acondicionado de Junior", cat: "Bromas", file: "img/24.jpeg" },
+      { title: "25. El Robo de la ropa", cat: "Bromas", file: "img/25.jpeg" },
+      { title: "26. Simulacro de Evacuación", cat: "Familia y Amigos", file: "img/26.jpeg" },
+      { title: "27. El enrredo de Cashea", cat: "Masparro", file: "img/27.jpeg" },
+      { title: "28. El Error de los Fusibles", cat: "Estilo Mortadelo", file: "img/28.jpeg" },
+      { title: "29. ¿Donde está Junior?", cat: "Bromas", file: "img/29.jpeg" },
+      { title: "30. El dia de mala suerte de Rober", cat: "Estilo Mortadelo", file: "img/30.jpeg" },
+      { title: "31. Un día de trabajo con el Jefe Nelson", cat: "Familia y Amigos", file: "img/31.jpeg" },
+      { title: "32. Extraterrestres!!!!", cat: "Familia y Amigos", file: "img/32.jpeg" },
+      { title: "33. El Gran Sueño de Junior", cat: "Estilo Mortadelo", file: "img/33.jpeg" },
+      { title: "34. Viaje Frustrado", cat: ["Bromas","Masparro"], file: "img/34.jpeg" },
+      { title: "35. La Máquina Secreta", cat: "Bromas", file: "img/35.jpeg" },
+      { title: "36. La cuadrilla Familiar", cat: "Bromas", file:  "img/36.jpeg" },
+      { title: "37. El Peso de la calle", cat: "Bromas", file:  "img/37.jpeg" },
+      { title: "38. Visita explosiva al jefe Nelson", cat: "Masparro", file:  "img/38.jpeg" },
+      { title: "39. Cama fuera de control", cat: "Hospital", file:  "img/39.jpeg" },
+      { title: "40. La Dieta de Rober", cat: "Dieta", file: "img/40.jpeg" },
+      { title: "41. Junior Hipnotista", cat: "Bromas", file: "img/41.jpeg" },
+      { title: "42. Al Sanatorio¡¡¡", cat: "Familia y Amigos", file: "img/42.jpeg" },
+      { title: "43. Futbol al Rojo vivo", cat: "Masparro", file: "img/43.jpeg" },
+      { title: "44. Dia de Caza", cat: "Masparro", file: "img/44.jpeg" },
+      { title: "45. El Milagro de Navidad", cat: "Bromas", file: "img/45.jpeg" },
+      { title: "46. Herramientas Nuevas", cat: "Estilo Mortadelo", file: "img/46.jpeg" },
+      { title: "47. Vacaciones en el Barco", cat: "Familia y Amigos", file: "img/47.jpeg" },
+      { title: "48. EL traslado de Junior", cat: "Familia y Amigos", file: "img/48.jpeg" },
+      { title: "49. Caos en Termobarrancas", cat: "Estilo Mortadelo", file: "img/49.jpeg" },
+      { title: "50. Estrellita al Rescate", cat: "Hospital", file:  "img/50.jpeg" },
+      { title: "51. Junior Apaga la Luna", cat: "Bromas", file: "img/51.jpeg" },
+      { title: "52. El calvo en la pared", cat: "Familia y Amigos", file: "img/52.jpeg" },
+      { title: "53. Se robaron las computadoras", cat: "Masparro", file: "img/53.jpeg" },
+      { title: "54. Carga de Alta Tensión", cat: "siempre Junior", file: "img/54.jpeg" },
+      { title: "55. La Lista del Bono Patria", cat: "siempre Junior", file: "img/55.jpeg" },
+      { title: "56. Junior Enamorado", cat: "siempre Junior", file: "img/56.jpeg" },
+      { title: "57. Visita al Guri", cat: "Guri", file: "img/57.jpeg" },
+      { title: "58. La olla de Caraotas", cat: "Familia y Amigos", file: "img/58.jpeg" },
+      { title: "59. EL Vigilante nuevo", cat: "Estilo Mortadelo", file: "img/59.jpeg" },
+      { title: "60. Mudanza Expres", cat: "Hospital", file:  "img/60.jpeg" },
+      { title: "61. La Mejor Decisión", cat: "Dieta", file: "img/61.jpeg" },
+      { title: "62. La Pesadilla de Rober", cat: "Bromas", file: "img/62.jpeg" },
+      { title: "63. Buenos Muchachos", cat: "Familia y Amigos", file: "img/63.jpeg" },
+      { title: "64. Las Botas de don Ramón", cat: "Masparro", file: "img/64.jpeg" },
+      { title: "65. El Helicoptero", cat: "Estilo Mortadelo", file: "img/65.jpeg" },
+      { title: "66. Junior fuera de control", cat: "Bromas", file: "img/66.jpeg" },
+      { title: "67. Fue Rober", cat: "Estilo Mortadelo", file: "img/67.jpeg" },
+      { title: "68. Colapso Nervioso", cat: "Familia y Amigos", file: "img/68.jpeg" },
+      { title: "69. Vacaciones en Chichiriviche", cat: "Familia y Amigos", file: "img/69.jpeg" },
+      { title: "70. Cambio de Examen", cat: "Estilo Mortadelo", file: "img/70.jpeg" },
+      { title: "71. No te Vayas Junior¡¡¡", cat: "Bromas", file: "img/71.jpeg" },
+      { title: "72. La Camioneta Magica", cat: "Masparro", file: "img/72.jpeg" },
+      { title: "73. La Graduación de Rober", cat: "Estilo Mortadelo", file: "img/73.jpeg" },
+      { title: "74. Junior salva la Navidad en Venezuela", cat: "Masparro", file: "img/74.jpeg" },
+      { title: "75. Cobrando en el Barrio", cat: "Estilo Mortadelo", file: "img/75.jpeg" },
+      { title: "76. Fui Yo", cat: "Masparro", file: "img/76.jpeg" }
+          
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const searchInput = document.getElementById("search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modal-img");
+    const modalTitle = document.getElementById("modal-title");
+
+    let currentCat = "Todas";
+    let filtered = [...comics];
+    let currentIndex = 0;
+
+    function render() {
+      const q = searchInput.value.toLowerCase().trim();
+      filtered = comics.filter(c =>
+        (currentCat === "Todas" || c.cat === currentCat) &&
+        c.title.toLowerCase().includes(q)
+      );
+
+      gallery.innerHTML = filtered.map((c, idx) => `
+        <article class="card" data-idx="${idx}">
+          <img src="${c.file}" alt="${c.title}" loading="lazy" />
+          <div class="card-body">
+            <span class="badge">${c.cat}</span>
+            <div class="card-title">${c.title}</div>
+          </div>
+        </article>
+      `).join("");
+
+      document.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", () => openModal(Number(card.dataset.idx)));
+      });
+    }
+
+    function openModal(idx) {
+      currentIndex = idx;
+      const item = filtered[currentIndex];
+      modalTitle.textContent = item.title;
+      modalImg.src = item.file;
+      modal.classList.add("open");
+    }
+
+    function closeModal() { modal.classList.remove("open"); }
+    function step(dir) {
+      currentIndex = (currentIndex + dir + filtered.length) % filtered.length;
+      openModal(currentIndex);
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", render);
+    document.getElementById("btn-close").addEventListener("click", closeModal);
+    document.getElementById("btn-prev").addEventListener("click", () => step(-1));
+    document.getElementById("btn-next").addEventListener("click", () => step(1));
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+
+    render();
+  </script>
+</body>
+</html>
