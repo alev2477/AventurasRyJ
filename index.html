@@ -1,47 +1,99 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Las Aventuras de Rober y Junior - Colección Local</title>
+  <title>Las Aventuras de Rober y Junior • Archivo Web</title>
   <style>
     :root {
+      --bg: #0f141c;
+      --surface: #171f2b;
+      --card: #1d2736;
+      --primary: #e63946;
+      --accent: #ffb703;
+      --secondary: #3b82f6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #05070a;
+      --badge-text: #111;
+      --shadow: 5px 5px 0 #05070a;
+      --header-bg: #1e293b;
+    }
+
+    html[data-theme="light"] {
       --bg: #fff8e7;
+      --surface: #fff2cc;
       --card: #ffffff;
       --primary: #e63946;
       --accent: #ffb703;
-      --dark: #1d3557;
-      --text: #222;
+      --secondary: #1d3557;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #111;
+      --badge-text: #111;
+      --shadow: 5px 5px 0 #111;
+      --header-bg: #ffb703;
     }
+
+    html[data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --card: #111111;
+      --primary: #ff3b30;
+      --accent: #ffd60a;
+      --secondary: #0a84ff;
+      --text: #ffffff;
+      --muted: #e5e5e5;
+      --border: #ffd60a;
+      --badge-text: #000;
+      --shadow: 4px 4px 0 #ffd60a;
+      --header-bg: #111111;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: 'Segoe UI', Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
       padding: 20px;
+      transition: background 0.2s, color 0.2s;
     }
+
     header {
       max-width: 1200px;
-      margin: 0 auto 24px;
-      background: var(--accent);
-      border: 4px solid #111;
+      margin: 0 auto 22px;
+      background: var(--header-bg);
+      border: 4px solid var(--border);
       border-radius: 12px;
       padding: 20px;
       text-align: center;
-      box-shadow: 6px 6px 0 #111;
+      box-shadow: var(--shadow);
     }
+
     header h1 {
-      font-size: 2rem;
-      color: var(--primary);
+      font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+      color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 1px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    html[data-theme="light"] header h1 {
+      color: var(--primary);
       text-shadow: 2px 2px 0 #111;
     }
+
     header p {
       margin-top: 6px;
       font-weight: 700;
-      color: var(--dark);
+      color: var(--text);
     }
+
+    html[data-theme="light"] header p {
+      color: #1d3557;
+    }
+
     .controls {
       max-width: 1200px;
       margin: 0 auto 20px;
@@ -51,32 +103,111 @@
       justify-content: space-between;
       align-items: center;
     }
+
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
-    button.filter-btn {
+
+    button.filter-btn,
+    button.prefs-btn {
       padding: 8px 14px;
-      border: 2px solid #111;
-      background: #fff;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       font-weight: 700;
       border-radius: 8px;
       cursor: pointer;
       transition: transform 0.1s, background 0.2s;
     }
-    button.filter-btn:hover, button.filter-btn.active {
-      background: var(--dark);
-      color: #fff;
+
+    button.filter-btn:hover,
+    button.filter-btn.active,
+    button.prefs-btn:hover {
+      background: var(--accent);
+      color: #111;
       transform: translateY(-1px);
     }
+
+    .right-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      position: relative;
+    }
+
     input#search {
       padding: 8px 12px;
-      border: 2px solid #111;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       border-radius: 8px;
-      min-width: 220px;
+      min-width: 210px;
       font-size: 0.95rem;
     }
+
+    input#search::placeholder {
+      color: var(--muted);
+    }
+
+    /* Panel desplegable de Preferencias */
+    .prefs-panel {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 250px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      z-index: 200;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prefs-panel.open {
+      display: flex;
+    }
+
+    .prefs-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .prefs-group label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .prefs-group select {
+      padding: 7px 10px;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meta-bar {
+      max-width: 1200px;
+      margin: 0 auto 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .grid {
       max-width: 1200px;
       margin: 0 auto;
@@ -84,57 +215,92 @@
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 20px;
     }
+
     .card {
       background: var(--card);
-      border: 3px solid #111;
+      border: 3px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 5px 5px 0 #111;
+      box-shadow: var(--shadow);
       cursor: pointer;
       transition: transform 0.15s;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
+
     .card:hover { transform: translateY(-4px); }
+
     .card img {
       width: 100%;
       height: 220px;
       object-fit: cover;
-      border-bottom: 3px solid #111;
-      background: #eee;
+      border-bottom: 3px solid var(--border);
+      background: #111;
     }
+
+    .new-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border: 2px solid #000;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
     .card-body {
       padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
     .badge {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 800;
       text-transform: uppercase;
       background: var(--accent);
-      border: 2px solid #111;
+      color: var(--badge-text);
+      border: 2px solid var(--border);
       padding: 2px 7px;
       border-radius: 6px;
-      margin-bottom: 6px;
     }
+
     .card-title {
       font-size: 1rem;
       font-weight: 800;
-      color: var(--dark);
+      color: var(--text);
+      line-height: 1.25;
     }
+
     /* Visor modal */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.92);
       z-index: 1000;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
+
     .modal.open { display: flex; }
+
     .modal-header {
       width: 100%;
       max-width: 1000px;
@@ -143,26 +309,31 @@
       align-items: center;
       color: #fff;
       margin-bottom: 12px;
+      gap: 12px;
     }
+
     .modal-img-wrap {
       max-width: 100%;
       max-height: 78vh;
       overflow: auto;
-      border: 3px solid #fff;
+      border: 3px solid var(--accent);
       border-radius: 8px;
-      background: #111;
+      background: #000;
     }
+
     .modal-img-wrap img {
       display: block;
       max-width: 92vw;
       max-height: 76vh;
       object-fit: contain;
     }
+
     .modal-nav {
       margin-top: 14px;
       display: flex;
       gap: 12px;
     }
+
     .modal-btn {
       padding: 8px 18px;
       border: 2px solid #fff;
@@ -172,6 +343,7 @@
       border-radius: 8px;
       cursor: pointer;
     }
+
     .modal-btn.close { background: #333; }
   </style>
 </head>
@@ -179,7 +351,7 @@
 
   <header>
     <h1>Las Aventuras de Rober y Junior</h1>
-    <p>Colección Local de Tiras Cómicas • Barinitas / Masparro</p>
+    <p>Archivo Web de Tiras Cómicas • Barinitas / Masparro</p>
   </header>
 
   <div class="controls">
@@ -188,9 +360,36 @@
       <button class="filter-btn" data-cat="Masparro">Masparro</button>
       <button class="filter-btn" data-cat="Bromas">Bromas</button>
       <button class="filter-btn" data-cat="Familia y Amigos">Familia y Amigos</button>
-     
     </div>
-    <input type="text" id="search" placeholder="Buscar capítulo..." />
+
+    <div class="right-tools">
+      <input type="text" id="search" placeholder="Buscar capítulo..." />
+      <button class="prefs-btn" id="prefs-toggle" type="button" aria-expanded="false">⚙️ Preferencias</button>
+
+      <div class="prefs-panel" id="prefs-panel">
+        <div class="prefs-group">
+          <label for="sort-select">Orden de capítulos</label>
+          <select id="sort-select">
+            <option value="desc">Más recientes primero</option>
+            <option value="asc">Más antiguos primero (01 → último)</option>
+          </select>
+        </div>
+
+        <div class="prefs-group">
+          <label for="theme-select">Tema visual</label>
+          <select id="theme-select">
+            <option value="dark">Modo Oscuro</option>
+            <option value="light">Modo Claro</option>
+            <option value="contrast">Alto Contraste</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="meta-bar">
+    <span id="counter">Mostrando 0 capítulos</span>
+    <span id="order-label">Orden: Más recientes primero</span>
   </div>
 
   <main class="grid" id="gallery"></main>
@@ -211,14 +410,13 @@
 
   <script>
     const comics = [
-      { title: "01. Pasar el mopa al embalce", cat: ["Bromas","Masparro"], file: "img/1.jpeg" },
+      { title: "01. Pasar el mopa al embalce", cat: ["Bromas", "Masparro"], file: "img/1.jpeg" },
       { title: "02. Rober acepta la culpa y cobra venganza", cat: "Bromas", file: "img/2.jpeg" },
       { title: "03. Se Enferma el Jefe", cat: "Bromas", file: "img/3.jpeg" },
-      
-      { title: "04. El camión accidentado", cat: "Bromas", file:  "img/4.jpeg" },
-      { title: "05. Equivocación en la iglesia", cat: "Familia y Amigos", file:  "img/5.jpeg" },
-      { title: "06. La cochina de la planta", cat: "Masparro", file:  "img/6.jpeg" },
-      { title: "07. Misión a Masparro en bicicleta", cat: "Masparro", file:  "img/7.jpeg" },
+      { title: "04. El camión accidentado", cat: "Bromas", file: "img/4.jpeg" },
+      { title: "05. Equivocación en la iglesia", cat: "Familia y Amigos", file: "img/5.jpeg" },
+      { title: "06. La cochina de la planta", cat: "Masparro", file: "img/6.jpeg" },
+      { title: "07. Misión a Masparro en bicicleta", cat: "Masparro", file: "img/7.jpeg" },
       { title: "08. La dulce venganza de Rober", cat: "Bromas", file: "img/8.jpeg" },
       { title: "09. La limpieza después de la fiesta", cat: "Bromas", file: "img/9.jpeg" },
       { title: "10. La emergencia de Estrellita", cat: "Familia y Amigos", file: "img/10.jpeg" },
@@ -229,12 +427,12 @@
       { title: "15. Un amigo de verdad", cat: "Familia y Amigos", file: "img/15.jpeg" },
       { title: "16. El torneo de ajedrez (Súper Saiyajin)", cat: "Familia y Amigos", file: "img/16.jpeg" },
       { title: "17. Infiltración secreta en la subestación", cat: "Estilo Mortadelo", file: "img/17.jpeg" },
-      { title: "18. Misión: Plantas Electricas en el Pueblo", cat: ["Misión","Masparro"], file: "img/18.jpeg" },
-      { title: "19. Misión En el Supermercado", cat: ["Misión","Bromas"], file: "img/19.jpeg" },
-      { title: "20. La Rabia de Junior", cat: "Bromas", file:  "img/20.jpeg" },
-      { title: "21. Buceo Extremo en el embalse Masparro", cat: "Familia y Amigos", file:  "img/21.jpeg" },
-      { title: "22. Las 300 Empanadas", cat: "Masparro", file:  "img/22.jpeg" },
-      { title: "23. Peligro en las Turbinas", cat: "Masparro", file:  "img/23.jpeg" },
+      { title: "18. Misión: Plantas Electricas en el Pueblo", cat: ["Misión", "Masparro"], file: "img/18.jpeg" },
+      { title: "19. Misión En el Supermercado", cat: ["Misión", "Bromas"], file: "img/19.jpeg" },
+      { title: "20. La Rabia de Junior", cat: "Bromas", file: "img/20.jpeg" },
+      { title: "21. Buceo Extremo en el embalse Masparro", cat: "Familia y Amigos", file: "img/21.jpeg" },
+      { title: "22. Las 300 Empanadas", cat: "Masparro", file: "img/22.jpeg" },
+      { title: "23. Peligro en las Turbinas", cat: "Masparro", file: "img/23.jpeg" },
       { title: "24. Aire Acondicionado de Junior", cat: "Bromas", file: "img/24.jpeg" },
       { title: "25. El Robo de la ropa", cat: "Bromas", file: "img/25.jpeg" },
       { title: "26. Simulacro de Evacuación", cat: "Familia y Amigos", file: "img/26.jpeg" },
@@ -245,12 +443,12 @@
       { title: "31. Un día de trabajo con el Jefe Nelson", cat: "Familia y Amigos", file: "img/31.jpeg" },
       { title: "32. Extraterrestres!!!!", cat: "Familia y Amigos", file: "img/32.jpeg" },
       { title: "33. El Gran Sueño de Junior", cat: "Estilo Mortadelo", file: "img/33.jpeg" },
-      { title: "34. Viaje Frustrado", cat: ["Bromas","Masparro"], file: "img/34.jpeg" },
+      { title: "34. Viaje Frustrado", cat: ["Bromas", "Masparro"], file: "img/34.jpeg" },
       { title: "35. La Máquina Secreta", cat: "Bromas", file: "img/35.jpeg" },
-      { title: "36. La cuadrilla Familiar", cat: "Bromas", file:  "img/36.jpeg" },
-      { title: "37. El Peso de la calle", cat: "Bromas", file:  "img/37.jpeg" },
-      { title: "38. Visita explosiva al jefe Nelson", cat: "Masparro", file:  "img/38.jpeg" },
-      { title: "39. Cama fuera de control", cat: "Hospital", file:  "img/39.jpeg" },
+      { title: "36. La cuadrilla Familiar", cat: "Bromas", file: "img/36.jpeg" },
+      { title: "37. El Peso de la calle", cat: "Bromas", file: "img/37.jpeg" },
+      { title: "38. Visita explosiva al jefe Nelson", cat: "Masparro", file: "img/38.jpeg" },
+      { title: "39. Cama fuera de control", cat: "Hospital", file: "img/39.jpeg" },
       { title: "40. La Dieta de Rober", cat: "Dieta", file: "img/40.jpeg" },
       { title: "41. Junior Hipnotista", cat: "Bromas", file: "img/41.jpeg" },
       { title: "42. Al Sanatorio¡¡¡", cat: "Familia y Amigos", file: "img/42.jpeg" },
@@ -261,7 +459,7 @@
       { title: "47. Vacaciones en el Barco", cat: "Familia y Amigos", file: "img/47.jpeg" },
       { title: "48. EL traslado de Junior", cat: "Familia y Amigos", file: "img/48.jpeg" },
       { title: "49. Caos en Termobarrancas", cat: "Estilo Mortadelo", file: "img/49.jpeg" },
-      { title: "50. Estrellita al Rescate", cat: "Hospital", file:  "img/50.jpeg" },
+      { title: "50. Estrellita al Rescate", cat: "Hospital", file: "img/50.jpeg" },
       { title: "51. Junior Apaga la Luna", cat: "Bromas", file: "img/51.jpeg" },
       { title: "52. El calvo en la pared", cat: "Familia y Amigos", file: "img/52.jpeg" },
       { title: "53. Se robaron las computadoras", cat: "Masparro", file: "img/53.jpeg" },
@@ -271,7 +469,7 @@
       { title: "57. Visita al Guri", cat: "Guri", file: "img/57.jpeg" },
       { title: "58. La olla de Caraotas", cat: "Familia y Amigos", file: "img/58.jpeg" },
       { title: "59. EL Vigilante nuevo", cat: "Estilo Mortadelo", file: "img/59.jpeg" },
-      { title: "60. Mudanza Expres", cat: "Hospital", file:  "img/60.jpeg" },
+      { title: "60. Mudanza Expres", cat: "Hospital", file: "img/60.jpeg" },
       { title: "61. La Mejor Decisión", cat: "Dieta", file: "img/61.jpeg" },
       { title: "62. La Pesadilla de Rober", cat: "Bromas", file: "img/62.jpeg" },
       { title: "63. Buenos Muchachos", cat: "Familia y Amigos", file: "img/63.jpeg" },
@@ -287,8 +485,8 @@
       { title: "73. La Graduación de Rober", cat: "Estilo Mortadelo", file: "img/73.jpeg" },
       { title: "74. Junior salva la Navidad en Venezuela", cat: "Masparro", file: "img/74.jpeg" },
       { title: "75. Cobrando en el Barrio", cat: "Estilo Mortadelo", file: "img/75.jpeg" },
-      { title: "76. Fui Yo", cat: "Masparro", file: "img/76.jpeg" }
-          
+      { title: "76. Fui Yo", cat: "Masparro", file: "img/76.jpeg" },
+      { title: "77. Paloma de la Paz Explota el transformador", cat: "Estilo Mortadelo", file: "img/77.jpeg" },
     ];
 
     const gallery = document.getElementById("gallery");
@@ -297,27 +495,74 @@
     const modal = document.getElementById("modal");
     const modalImg = document.getElementById("modal-img");
     const modalTitle = document.getElementById("modal-title");
+    const prefsToggle = document.getElementById("prefs-toggle");
+    const prefsPanel = document.getElementById("prefs-panel");
+    const sortSelect = document.getElementById("sort-select");
+    const themeSelect = document.getElementById("theme-select");
+    const counter = document.getElementById("counter");
+    const orderLabel = document.getElementById("order-label");
+
+    const getEpNum = (title) => {
+      const m = title.match(/^(\d+)/);
+      return m ? parseInt(m[1], 10) : 0;
+    };
+
+    const getCats = (cat) => Array.isArray(cat) ? cat : [cat];
+
+    const maxEpisode = Math.max(...comics.map(c => getEpNum(c.title)));
+
+    // Preferencias guardadas (por defecto: dark + desc)
+    const savedTheme = localStorage.getItem("ryj_theme") || "dark";
+    const savedSort = localStorage.getItem("ryj_sort") || "desc";
+
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeSelect.value = savedTheme;
+    sortSelect.value = savedSort;
 
     let currentCat = "Todas";
-    let filtered = [...comics];
+    let currentSort = savedSort;
+    let filtered = [];
     let currentIndex = 0;
 
     function render() {
       const q = searchInput.value.toLowerCase().trim();
-      filtered = comics.filter(c =>
-        (currentCat === "Todas" || c.cat === currentCat) &&
-        c.title.toLowerCase().includes(q)
-      );
 
-      gallery.innerHTML = filtered.map((c, idx) => `
-        <article class="card" data-idx="${idx}">
-          <img src="${c.file}" alt="${c.title}" loading="lazy" />
-          <div class="card-body">
-            <span class="badge">${c.cat}</span>
-            <div class="card-title">${c.title}</div>
-          </div>
-        </article>
-      `).join("");
+      filtered = comics
+        .filter(c => {
+          const cats = getCats(c.cat);
+          const matchCat = currentCat === "Todas" || cats.includes(currentCat);
+          const matchSearch = c.title.toLowerCase().includes(q);
+          return matchCat && matchSearch;
+        })
+        .sort((a, b) => {
+          const na = getEpNum(a.title);
+          const nb = getEpNum(b.title);
+          return currentSort === "desc" ? nb - na : na - nb;
+        });
+
+      counter.textContent = `Mostrando ${filtered.length} capítulo${filtered.length === 1 ? "" : "s"}`;
+      orderLabel.textContent = currentSort === "desc"
+        ? "Orden: Más recientes primero"
+        : "Orden: Más antiguos primero";
+
+      gallery.innerHTML = filtered.map((c, idx) => {
+        const num = getEpNum(c.title);
+        const isNew = num > maxEpisode - 3;
+        const badgesHtml = getCats(c.cat)
+          .map(tag => `<span class="badge">${tag}</span>`)
+          .join("");
+
+        return `
+          <article class="card" data-idx="${idx}">
+            ${isNew ? '<span class="new-tag">Nuevo</span>' : ''}
+            <img src="${c.file}" alt="${c.title}" loading="lazy" decoding="async" />
+            <div class="card-body">
+              <div class="badges">${badgesHtml}</div>
+              <div class="card-title">${c.title}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
 
       document.querySelectorAll(".card").forEach(card => {
         card.addEventListener("click", () => openModal(Number(card.dataset.idx)));
@@ -334,10 +579,38 @@
 
     function closeModal() { modal.classList.remove("open"); }
     function step(dir) {
+      if (!filtered.length) return;
       currentIndex = (currentIndex + dir + filtered.length) % filtered.length;
       openModal(currentIndex);
     }
 
+    // Preferencias
+    prefsToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = prefsPanel.classList.toggle("open");
+      prefsToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!prefsPanel.contains(e.target) && e.target !== prefsToggle) {
+        prefsPanel.classList.remove("open");
+        prefsToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    sortSelect.addEventListener("change", () => {
+      currentSort = sortSelect.value;
+      localStorage.setItem("ryj_sort", currentSort);
+      render();
+    });
+
+    themeSelect.addEventListener("change", () => {
+      const theme = themeSelect.value;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("ryj_theme", theme);
+    });
+
+    // Filtros y búsqueda
     filterBtns.forEach(btn => {
       btn.addEventListener("click", () => {
         filterBtns.forEach(b => b.classList.remove("active"));
