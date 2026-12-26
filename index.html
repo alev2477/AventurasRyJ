@@ -813,6 +813,14 @@
       {
         title: "Compilación de Aventuras",
         url: "https://youtu.be/ars9xKNfFfc"
+      },
+      {
+        title: "Short 1",
+        url: "https://youtube.com/shorts/akfMIRXRu9Q?feature=share"
+      },
+      {
+        title: "Short 2",
+        url: "https://youtube.com/shorts/FKo1rKoP570?feature=share"
       }
     ];
 
@@ -903,7 +911,7 @@
     }
 
     function extractYouTubeId(url) {
-      const match = url.match(/(?:youtu\.be\/|v\/|embed\/|watch\?v=|&v=)([A-Za-z0-9_-]{11})/);
+      const match = url.match(/(?:youtu\.be\/|v\/|embed\/|shorts\/|watch\?v=|&v=)([A-Za-z0-9_-]{11})/);
       return match ? match[1] : "";
     }
 
